@@ -1,0 +1,32 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body,
+#root {
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  @apply bg-background text-foreground antialiased;
+}
+
+@layer components {
+  /* The visual signature of the app: reviewer comments look like notes pencilled in a manuscript margin. */
+  .margin-note {
+    @apply border-l-4 border-secondary bg-secondary/5 py-2 pl-4 pr-3 font-serif italic text-stone-700;
+  }
+
+  /* Rich-text editor surface; the "prose" classes are added in the component so reading and writing match. */
+  .ProseMirror:focus {
+    outline: none;
+  }
+
+  .ProseMirror p.is-editor-empty:first-child::before {
+    content: attr(data-placeholder);
+    @apply pointer-events-none float-left h-0 text-stone-400;
+  }
+}

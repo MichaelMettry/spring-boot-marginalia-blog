@@ -1,0 +1,11 @@
+# Local development only. These values are public and must never be used on a real deployment.
+app:
+  security:
+    jwt-secret: ${JWT_SECRET:dev-only-secret-never-use-in-production-0123456789}
+  bootstrap:
+    admin-email: ${ADMIN_EMAIL:admin@marginalia.local}
+    admin-password: ${ADMIN_PASSWORD:ChangeMe123!}
+
+logging:
+  level:
+    dev.marginalia: DEBUG

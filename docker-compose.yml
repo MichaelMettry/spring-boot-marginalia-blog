@@ -1,0 +1,49 @@
+# Local development:   docker compose up -d db          (then run the backend and frontend from source)
+# Whole stack:         docker compose --profile full up --build     ->  http://localhost:8081
+name: marginalia
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-marginalia}
+      POSTGRES_USER: ${POSTGRES_USER:-marginalia}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-marginalia}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-marginalia} -d $${POSTGRES_DB:-marginalia}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    profiles: ["full"]
+    build: ./backend
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-marginalia}
+      DB_USER: ${POSTGRES_USER:-marginalia}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-marginalia}
+      # Required: the application refuses to start without a secret of at least 32 characters.
+      JWT_SECRET: ${JWT_SECRET:-}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    expose:
+      - "8080"
+
+  frontend:
+    profiles: ["full"]
+    build: ./frontend
+    ports:
+      - "8081:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:

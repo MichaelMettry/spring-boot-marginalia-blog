@@ -1,0 +1,47 @@
+spring:
+  application:
+    name: marginalia
+  profiles:
+    # Local runs use the "dev" profile unless SPRING_PROFILES_ACTIVE says otherwise (the Docker image uses "prod").
+    default: dev
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/marginalia}
+    username: ${DB_USER:marginalia}
+    password: ${DB_PASSWORD:marginalia}
+  jpa:
+    # Flyway owns the schema; Hibernate only checks that the entities still match it.
+    hibernate:
+      ddl-auto: validate
+    # Lazy loading must not leak into the web layer: services map entities to DTOs inside their transaction.
+    open-in-view: false
+    properties:
+      hibernate:
+        # Loads collections (tags) for a whole page of posts in one extra query instead of one per post.
+        default_batch_fetch_size: 32
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+server:
+  error:
+    include-message: never
+    include-stacktrace: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+app:
+  security:
+    # No default on purpose: production must provide a secret of at least 32 characters (env JWT_SECRET).
+    jwt-secret: ${JWT_SECRET:}
+    jwt-expiry: PT12H
+  bootstrap:
+    # Optional: creates the first ADMIN account on startup when it does not exist yet.
+    admin-email: ${ADMIN_EMAIL:}
+    admin-password: ${ADMIN_PASSWORD:}
+    admin-name: ${ADMIN_NAME:Administrator}

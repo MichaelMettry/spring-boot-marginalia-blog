@@ -1,0 +1,8 @@
+# Production settings. JWT_SECRET, DB_URL, DB_USER and DB_PASSWORD must come from the environment.
+server:
+  # Behind a reverse proxy (nginx in docker-compose) so client IPs and https are read from X-Forwarded-* headers.
+  forward-headers-strategy: framework
+
+logging:
+  level:
+    root: INFO
