@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ---- build stage: compile and package the jar -------------------------------------------------
-FROM eclipse-temurin:21-jdk AS build
+FROM eclipse-temurin:24-jdk AS build
 WORKDIR /workspace
 
 # Resolve dependencies first so this layer is cached until the pom changes.
@@ -13,7 +13,7 @@ COPY src/ src/
 RUN ./mvnw -B -q -DskipTests package
 
 # ---- runtime stage: a JRE, a non-root user and nothing else -------------------------------------
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:24-jre
 RUN useradd --system --no-create-home --shell /usr/sbin/nologin marginalia
 WORKDIR /app
 COPY --from=build /workspace/target/marginalia-backend-*.jar app.jar
