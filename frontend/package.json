@@ -15,7 +15,7 @@
     "@nextui-org/react": "^2.4.8",
     "@tiptap/extension-link": "^2.27.3",
     "@tiptap/pm": "^2.10.3",
-    "@tiptap/react": "^2.10.3",
+    "@tiptap/react": "^3.35.2",
     "@tiptap/starter-kit": "^2.10.3",
     "@types/dompurify": "^3.0.5",
     "axios": "^1.7.8",
